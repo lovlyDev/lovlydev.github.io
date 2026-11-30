@@ -38,6 +38,7 @@ export function Lightbox({ project, start, onClose }: { project: Project; start:
 
       <div className="lb-bottom" onClick={e => e.stopPropagation()}>
         <p>{t(project.shots[i])}</p>
+        {project.mediaNote && <p className="muted">{t(project.mediaNote)}</p>}
         <div className="lb-thumbs">
           {project.shots.map((cap, k) => (
             <button key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={t(cap)}>

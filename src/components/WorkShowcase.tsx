@@ -12,6 +12,7 @@ const LANG_COLORS: Record<string, string> = {
   'C++': '#f34b7d',
   TypeScript: '#3178c6',
   JavaScript: '#f1e05a',
+  HTML: '#e34c26',
   Rust: '#dea584',
   CSS: '#663399',
   Slang: '#1fbec9',
@@ -53,6 +54,7 @@ function Work({ p, onOpen }: { p: Project; onOpen: (i: number) => void }) {
             </button>
           ))}
         </div>
+        {p.mediaNote && <p className="muted work-media-note">{t(p.mediaNote)}</p>}
         <p className="stack mono">{p.stack.join(' / ')} <span className="muted">· {kloc(p.loc)} {t({ ru: 'строк', en: 'lines' })}</span></p>
         <LangBar langs={p.langs} />
       </div>

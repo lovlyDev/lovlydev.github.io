@@ -119,6 +119,7 @@ body { overflow-x: clip; }
 .eng li { position: relative; padding: 9px 0 9px 20px; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.5; }
 .eng li::before { content: '—'; position: absolute; left: 0; color: var(--muted); }
 .stack { margin-top: 20px; color: var(--fg); line-height: 1.7; }
+.work-media-note { margin-top: 10px; font-size: 12px; }
 .langs { margin-top: 12px; }
 .lang-bar { display: flex; height: 8px; gap: 3px; }
 .lang-bar span { min-width: 4px; border-radius: 3px; }
