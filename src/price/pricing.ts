@@ -101,6 +101,44 @@ export type State = { kind: string; pages: number; design: string; feats: string
 
 export const defaultState: State = { kind: 'landing', pages: 1, design: 'clean', feats: ['tg'], extras: { texts: 'have', photos: 'have', logo: 'have', domain: 'free' }, speed: 'normal', support: 'none' };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function readEstimateHash(hash: string): State {
+  if (hash.length > 4096) return defaultState;
+  const encoded = /(?:^#|&)s=([^&]+)/.exec(hash)?.[1];
+  if (!encoded) return defaultState;
+  let value: unknown;
+  try {
+    value = JSON.parse(decodeURIComponent(atob(encoded)));
+  } catch {
+    return defaultState;
+  }
+  if (!isRecord(value)) return defaultState;
+  const state = { ...defaultState, extras: { ...defaultState.extras } };
+  const kind = kinds.find(k => k.id === value.kind) ?? kinds.find(k => k.id === defaultState.kind)!;
+  state.kind = kind.id;
+  if (typeof value.pages === 'number' && Number.isSafeInteger(value.pages)) {
+    state.pages = Math.max(1, Math.min(kind.maxPages, value.pages));
+  }
+  state.design = designs.find(d => d.id === value.design)?.id ?? state.design;
+  state.speed = speeds.find(s => s.id === value.speed)?.id ?? state.speed;
+  state.support = supports.find(s => s.id === value.support)?.id ?? state.support;
+  if (Array.isArray(value.feats)) {
+    const selected = new Set(value.feats);
+    state.feats = features.filter(f => selected.has(f.id)).map(f => f.id);
+  }
+  const materials = value.extras;
+  if (isRecord(materials)) {
+    for (const extra of extras) {
+      const option = extra.options.find(o => o.id === materials[extra.id]);
+      if (option) state.extras[extra.id] = option.id;
+    }
+  }
+  return state;
+}
+
 export const presets: { id: string; title: L; text: L; state: Partial<State> }[] = [
   { id: 'card', title: { ru: 'Визитка для мастера', en: 'Card for a freelancer' }, text: { ru: 'Барбер, фотограф, репетитор', en: 'Barber, photographer, tutor' }, state: { kind: 'landing', pages: 1, design: 'clean', feats: ['tg', 'gallery'] } },
   { id: 'local', title: { ru: 'Сайт для автосервиса', en: 'Car service site' }, text: { ru: 'Услуги, цены, запись, карта', en: 'Services, prices, booking, map' }, state: { kind: 'landing', pages: 1, design: 'custom', feats: ['tg', 'calc', 'gallery'] } },

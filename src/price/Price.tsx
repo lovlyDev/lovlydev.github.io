@@ -2,18 +2,11 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { TELEGRAM } from '../data/profile';
 import { useLang, type L } from '../i18n';
 import { Icon } from '../components/Icon';
-import { defaultState, designs, estimate, extras, features, kinds, presets, speeds, supports, units, type State } from './pricing';
+import { defaultState, designs, estimate, extras, features, kinds, presets, readEstimateHash, speeds, supports, units, type State } from './pricing';
 
 const rub = (n: number) => n.toLocaleString('ru-RU') + ' ₽';
 
 /** State lives in the URL hash, so an estimate can be shared as a link. */
-function readHash(): State {
-  try {
-    const m = location.hash.match(/s=([^&]+)/);
-    if (m) return { ...defaultState, ...JSON.parse(decodeURIComponent(atob(m[1]))) };
-  } catch { /* broken link: start fresh */ }
-  return defaultState;
-}
 const writeHash = (s: State) => history.replaceState(null, '', '#s=' + btoa(encodeURIComponent(JSON.stringify(s))));
 
 /** Number that glides to its new value. */
@@ -62,7 +55,7 @@ function Seg<T extends { id: string; title: L }>({ items, value, onChange, sub }
 
 export function Price() {
   const { lang, setLang, t } = useLang();
-  const [s, setS] = useState<State>(readHash);
+  const [s, setS] = useState<State>(() => readEstimateHash(location.hash));
   const [toast, setToast] = useState('');
   const [faq, setFaq] = useState<number | null>(0);
   const calcRef = useRef<HTMLDivElement>(null);
