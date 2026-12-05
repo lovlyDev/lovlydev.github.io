@@ -109,6 +109,41 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'dota-forge',
+    name: 'Dota Forge',
+    version: '0.1.0',
+    versionSource: { repo: 'lovlyDev/dota-forge', path: 'package.json' },
+    kind: { ru: '3D-примерочная для Dota 2', en: 'Dota 2 loadout editor' },
+    platforms: 'Web',
+    tagline: {
+      ru: 'Примеряй предметы и арканы на 3D-моделях героев Dota 2 и делись сборками по ссылке.',
+      en: 'Try items and Arcanas on 3D Dota 2 heroes and share your loadouts with a link.',
+    },
+    about: {
+      ru: 'Каталог героев, предметов и полных комплектов. Можно примерить вещь наведением, выбрать стиль, повернуть модель, включить анимацию и сменить фон сцены. Избранные герои, коллекция и сборки сохраняются в браузере.',
+      en: 'Browse heroes, items and complete sets. Hover to preview gear, switch styles, rotate the model, play animations and change the backdrop. Favorites, collections and saved builds stay in the browser.',
+    },
+    engineering: [
+      { ru: 'React и TypeScript для интерфейса, Three.js и WebGL 2 для моделей, анимаций и эффектов из dota-loadout.', en: 'React and TypeScript for the interface, Three.js and WebGL 2 for models, animations and effects from dota-loadout.' },
+      { ru: 'Сцена загружает ресурсы по мере выбора героя и экипировки. Предпросмотр возвращает текущую сборку, когда курсор уходит с предмета.', en: 'The scene loads assets as you select heroes and gear. Leaving an item preview restores the current loadout.' },
+      { ru: 'Герой, экипировка и стили кодируются в ссылке, которую можно открыть в другом браузере.', en: 'The share link encodes the hero, gear and styles so the same outfit opens in another browser.' },
+    ],
+    stack: ['TypeScript', 'React', 'Three.js', 'WebGL 2', 'Vite', 'CSS'],
+    loc: 2_451,
+    langs: [['TypeScript', 68.6], ['CSS', 21.7], ['JavaScript', 5.0], ['Other', 4.7]],
+    shots: [
+      { ru: 'Shadow Fiend с арканой Demon Eater', en: 'Shadow Fiend wearing the Demon Eater Arcana' },
+      { ru: 'Полный комплект Demon Eater в арсенале', en: 'The full Demon Eater bundle in the armory' },
+      { ru: 'Demon Eater в кинорежиме', en: 'Demon Eater in cinematic mode' },
+      { ru: 'Примерка экипировки по слотам', en: 'Trying on equipment by slot' },
+      { ru: 'Shadow Fiend в Каменной кузнице', en: 'Shadow Fiend in the Stone Forge' },
+    ],
+    links: [
+      { label: { ru: 'Открыть примерочную', en: 'Open editor' }, href: 'http://dota.lovlydev.ru/' },
+      { label: { ru: 'Код', en: 'Source' }, href: gh('dota-forge') },
+    ],
+  },
+  {
     id: 'overtone',
     name: 'Overtone',
     version: '1.5.1',
