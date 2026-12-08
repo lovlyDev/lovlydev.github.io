@@ -139,7 +139,7 @@ export const projects: Project[] = [
       { ru: 'Shadow Fiend в Каменной кузнице', en: 'Shadow Fiend in the Stone Forge' },
     ],
     links: [
-      { label: { ru: 'Открыть примерочную', en: 'Open editor' }, href: 'http://dota.lovlydev.ru/' },
+      { label: { ru: 'Открыть примерочную', en: 'Open editor' }, href: 'https://dota.lovlydev.ru/' },
       { label: { ru: 'Код', en: 'Source' }, href: gh('dota-forge') },
     ],
   },
