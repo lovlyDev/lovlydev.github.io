@@ -325,6 +325,3 @@ nav:not(:has([data-pulling])) .social-slot:is(:hover, :focus-within) .label {
   .label, .liquid, .toast { transition: none; animation: none; }
   .reflection { --tilt-light: 0; }
 }
-
-
-

@@ -147,8 +147,3 @@ function renderPage() {
 }
 window.addEventListener('hashchange', renderPage)
 renderPage()
-
-
-
-
-

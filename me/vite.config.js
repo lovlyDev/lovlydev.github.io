@@ -40,25 +40,9 @@ function localViews(server) {
   })
 }
 
-// Serve the release track from the same origin so the Web Audio analyser works.
-// Only the resulting audio is public. The source URL stays in the build environment.
-async function releaseTrack() {
-  const url = process.env.TRACK_URL
-  if (!url) return
-  if (new URL(url).protocol !== 'https:') throw new Error('TRACK_URL requires HTTPS')
-  const response = await fetch(url, { signal: AbortSignal.timeout(60000) })
-  if (!response.ok) throw new Error(`Track download failed (HTTP ${response.status})`)
-  const bytes = new Uint8Array(await response.arrayBuffer())
-  const id3 = bytes[0] === 73 && bytes[1] === 68 && bytes[2] === 51
-  const frame = bytes[0] === 255 && (bytes[1] & 224) === 224
-  if (!id3 && !frame) throw new Error('TRACK_URL must serve an MP3 file')
-  this.emitFile({ type: 'asset', fileName: 'holod.mp3', source: bytes })
-}
-
 export default defineConfig({
   plugins: [
     tailwindcss(),
-    { name: 'release-track', apply: 'build', buildStart: releaseTrack },
     { name: 'local-views', configureServer: localViews, configurePreviewServer: localViews },
   ],
 })

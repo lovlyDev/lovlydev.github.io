@@ -259,4 +259,3 @@ export function elasticGlass(canvas) {
     },
   }
 }
-
