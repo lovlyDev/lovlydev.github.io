@@ -11,7 +11,7 @@ async function refresh() {
     throw new Error('Profile unavailable')
   }
   const html = await response.text()
-  if (!html.includes('<h1>lovlygod') || !html.includes('</html>')) throw new Error('Incomplete profile')
+  if (!html.includes('id="root"') || !html.includes('</html>')) throw new Error('Incomplete profile')
   // Rebuild headers after decompression. Keep the navigation on the custom origin.
   const page = new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
   const cache = await caches.open(cacheName)
@@ -30,7 +30,15 @@ self.addEventListener('fetch', event => {
   event.waitUntil(fresh.catch(() => {}))
   event.respondWith((async () => {
     const saved = await caches.match(home, { cacheName })
-    if (saved && request.cache !== 'reload' && request.cache !== 'no-cache') return saved
+    if (saved) {
+      if (request.cache !== 'reload' && request.cache !== 'no-cache') return saved
+      // An explicit refresh may pick up a new release, but should not stall
+      // for seconds when the network is slow.
+      return Promise.race([
+        fresh.catch(() => saved),
+        new Promise(resolve => setTimeout(() => resolve(saved), 250)),
+      ])
+    }
     return fresh.catch(() => saved || fetch(request))
   })())
 })

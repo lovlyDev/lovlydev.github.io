@@ -189,6 +189,7 @@ export function App() {
 
 if (!import.meta.env.SSR) {
   const container = document.getElementById('root')
+  container.setAttribute('data-react', '')
   const page = () => location.hash === '#stats' ? <Stats /> : <App />
   let root
   if (container.hasChildNodes() && location.hash !== '#stats') {
