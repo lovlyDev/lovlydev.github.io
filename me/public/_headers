@@ -1,0 +1,14 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/background.webp
+  Cache-Control: public, max-age=86400
+
+/portrait.webp
+  Cache-Control: public, max-age=86400
+
+/cursor.png
+  Cache-Control: public, max-age=86400
+
+/holod.mp3
+  Cache-Control: public, max-age=86400
