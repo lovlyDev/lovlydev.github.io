@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { SiDiscord, SiGithub, SiRoblox } from 'react-icons/si'
 import { FaTelegramPlane } from 'react-icons/fa'
 import { FaEye, FaCheck, FaArrowUpRightFromSquare, FaRegCopy } from 'react-icons/fa6'
-import { registerVisit, record, ru, useTabTitle, useTilt } from './interaction'
+import { registerVisit, record, useRussian, useTabTitle, useTilt } from './interaction'
 import { GlassCard as Lens } from './liquid-glass/glass-card'
 import { prepareGlassEngine } from './liquid-glass/engine'
 import { useLiquidPull } from './liquidPull'
 import { GlassHint } from './GlassHint'
 import { Music } from './Music'
 import { Stats } from './Stats'
-import '@fontsource-variable/outfit'
+import avatar from './avatar.webp?inline'
 import './style.css'
 
 const socials = [
@@ -72,6 +72,7 @@ function Glass({ className, children }) {
 }
 
 function Views() {
+  const ru = useRussian()
   const [views, setViews] = useState(null)
   useEffect(() => {
     registerVisit()
@@ -92,6 +93,7 @@ function Views() {
 }
 
 function Profile() {
+  const ru = useRussian()
   const stage = useLiquidPull()
   useTabTitle()
   useTilt(stage)
@@ -129,7 +131,7 @@ function Profile() {
       <Music Glass={Glass} />
       <section className="profile" data-glass-skip="">
         <Glass className="portrait-ring">
-          <img className="portrait" src="/avatar.jpg" fetchPriority="high" alt="" />
+          <img className="portrait" src={avatar} fetchPriority="high" alt="" />
         </Glass>
         <h1>lovlygod
           <span aria-hidden className="sparks">
@@ -145,7 +147,7 @@ function Profile() {
         <Glass className="status">
           <button className="presence" onClick={copyDiscord}
              aria-label={ru ? 'Скопировать ник Discord' : 'Copy Discord username'}>
-            <span className="discord-avatar"><img src="/avatar.jpg" alt="" /><span className="offline" aria-hidden /></span>
+            <span className="discord-avatar"><img src={avatar} alt="" /><span className="offline" aria-hidden /></span>
             <span>lovlygod<small>{ru ? 'Скопировать ник Discord' : 'Copy Discord username'}</small></span>
             <FaRegCopy className="copy-icon" />
           </button>
@@ -178,9 +180,19 @@ function Profile() {
   )
 }
 
-const root = createRoot(document.getElementById('root'))
-function renderPage() {
-  root.render(location.hash === '#stats' ? <Stats /> : <GlassStage><Profile /></GlassStage>)
+export function App() {
+  return <GlassStage><Profile /></GlassStage>
 }
-window.addEventListener('hashchange', renderPage)
-renderPage()
+
+if (!import.meta.env.SSR) {
+  const container = document.getElementById('root')
+  const page = () => location.hash === '#stats' ? <Stats /> : <App />
+  let root
+  if (container.hasChildNodes() && location.hash !== '#stats') {
+    root = hydrateRoot(container, <App />)
+  } else {
+    root = createRoot(container)
+    root.render(page())
+  }
+  window.addEventListener('hashchange', () => root.render(page()))
+}

@@ -1,6 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
-export const ru = /^ru\b/i.test(navigator.language)
+function subscribeLanguage(update) {
+  window.addEventListener('languagechange', update)
+  return () => window.removeEventListener('languagechange', update)
+}
+
+export function useRussian() {
+  return useSyncExternalStore(subscribeLanguage, () => /^ru\b/i.test(navigator.language), () => false)
+}
 
 export async function registerVisit() {
   let id

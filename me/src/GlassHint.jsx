@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const hints = {
   ru: ['Жидкое стекло', 'Потяни, чтобы растянуть'],
@@ -34,14 +34,13 @@ function preferredLanguage() {
   return 'en'
 }
 
-export function GlassHint() {
-  const [language, setLanguage] = useState(preferredLanguage)
-  useEffect(() => {
-    const update = () => setLanguage(preferredLanguage())
-    window.addEventListener('languagechange', update)
-    return () => window.removeEventListener('languagechange', update)
-  }, [])
+function subscribe(update) {
+  window.addEventListener('languagechange', update)
+  return () => window.removeEventListener('languagechange', update)
+}
 
+export function GlassHint() {
+  const language = useSyncExternalStore(subscribe, preferredLanguage, () => 'en')
   const [name, action] = hints[language]
   return (
     <aside className="glass-hint" lang={language} dir="auto">

@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FaMusic, FaPause, FaPlay, FaStop, FaMinus, FaVolumeHigh, FaVolumeLow, FaVolumeXmark } from 'react-icons/fa6'
-import { ru } from './interaction'
+import { useRussian } from './interaction'
 import { useAudioEngine } from './audioEngine'
 import { LiquidReveal } from './LiquidReveal'
 import waveform from './waveform.json'
@@ -38,6 +38,7 @@ function loadVolume() {
 function Volume({ audio }) {
   const [{ level, muted }, setVolume] = useState(loadVolume)
   const value = muted ? 0 : level
+  const ru = useRussian()
   const label = ru ? 'Громкость' : 'Volume'
   const muteLabel = value ? (ru ? 'Выключить звук' : 'Mute') : (ru ? 'Включить звук' : 'Unmute')
   const Icon = !value ? FaVolumeXmark : value < 50 ? FaVolumeLow : FaVolumeHigh
@@ -75,6 +76,7 @@ const bars = waveform.map((peak,i) =>
 
 // Use the audio clock as the only time source. No React renders on audio ticks.
 const Playback = memo(function Playback({ audio, open, duration, error }) {
+  const ru = useRussian()
   const [lines, setLines] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const viewport = useRef(null)
@@ -190,6 +192,7 @@ const Playback = memo(function Playback({ audio, open, duration, error }) {
 })
 
 export function Music({ Glass }) {
+  const ru = useRussian()
   const [mode, setMode] = useState('idle')
   const [playing, setPlaying] = useState(false)
   const [duration, setDuration] = useState(123.808)
