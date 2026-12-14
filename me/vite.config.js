@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { assetBase } from './assetBase.js'
 import tailwindcss from '@tailwindcss/vite'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -41,14 +42,8 @@ function localViews(server) {
 }
 
 export default defineConfig({
+  base: assetBase,
   plugins: [
-    {
-      name: 'inline-wallpaper-preview',
-      transformIndexHtml(html) {
-        const preview = readFileSync(new URL('./src/preview.webp', import.meta.url))
-        return html.replace('__PREVIEW__', preview.toString('base64'))
-      },
-    },
     tailwindcss(),
     { name: 'local-views', configureServer: localViews, configurePreviewServer: localViews },
   ],

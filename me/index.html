@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="preload" href="/background.webp" as="image" fetchpriority="high" />
+    <link rel="preconnect" href="%BASE_URL%" crossorigin />
+    <link rel="preload" href="/portrait.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/background.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/cursor.png" as="image" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141218" />
@@ -31,8 +34,7 @@
     <title>lovlygod</title>
   </head>
   <body>
-    <img class="wallpaper" data-glass-skip alt="" src="data:image/webp;base64,__PREVIEW__" />
-    <img class="wallpaper" id="wallpaper" alt="" src="/background.webp" fetchpriority="high" />
+    <img class="wallpaper" id="wallpaper" crossorigin alt="" src="/background.webp" fetchpriority="high" />
     <div class="shade"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

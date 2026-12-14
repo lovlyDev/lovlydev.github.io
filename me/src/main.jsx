@@ -10,9 +10,10 @@ import { useLiquidPull } from './liquidPull'
 import { GlassHint } from './GlassHint'
 import { Music } from './Music'
 import { Stats } from './Stats'
-import avatar from './avatar.webp?inline'
+
 import './style.css'
 
+const avatar = import.meta.env.BASE_URL + 'portrait.webp'
 const socials = [
   ['Discord', 'https://discord.com/lovlygod', SiDiscord, '#6573ff'],
   ['Telegram', 'https://t.me/fenpol', FaTelegramPlane, '#22b5ef'],
@@ -94,6 +95,8 @@ function Views() {
 
 function Profile() {
   const ru = useRussian()
+  const [sparks, setSparks] = useState(false)
+  useEffect(() => setSparks(true), [])
   const stage = useLiquidPull()
   useTabTitle()
   useTilt(stage)
@@ -131,11 +134,11 @@ function Profile() {
       <Music Glass={Glass} />
       <section className="profile" data-glass-skip="">
         <Glass className="portrait-ring">
-          <img className="portrait" src={avatar} fetchPriority="high" alt="" />
+          <img className="portrait" crossOrigin="anonymous" src={avatar} fetchPriority="high" alt="" />
         </Glass>
         <h1>lovlygod
           <span aria-hidden className="sparks">
-            {Array.from({ length: 44 }, (_, i) => (
+            {sparks && Array.from({ length: 44 }, (_, i) => (
               <i key={i} style={{
                 left: (i * 37 % 101) + '%', top: (i * i * 13 % 97) + '%',
                 animationDelay: -i * 0.23 + 's',
@@ -147,7 +150,7 @@ function Profile() {
         <Glass className="status">
           <button className="presence" onClick={copyDiscord}
              aria-label={ru ? 'Скопировать ник Discord' : 'Copy Discord username'}>
-            <span className="discord-avatar"><img src={avatar} alt="" /><span className="offline" aria-hidden /></span>
+            <span className="discord-avatar"><img crossOrigin="anonymous" src={avatar} alt="" /><span className="offline" aria-hidden /></span>
             <span>lovlygod<small>{ru ? 'Скопировать ник Discord' : 'Copy Discord username'}</small></span>
             <FaRegCopy className="copy-icon" />
           </button>

@@ -241,7 +241,7 @@ export function Music({ Glass }) {
 
   // The moving controls must never become part of another lens's backdrop.
   return <section data-glass-skip="" className={'music ' + mode} aria-label="Холод · shadowraze">
-    <audio ref={audio} src="/holod.mp3" preload="none"
+    <audio ref={audio} crossOrigin="anonymous" src={import.meta.env.BASE_URL + 'holod.mp3'} preload="none"
       onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onEnded={stop} />
