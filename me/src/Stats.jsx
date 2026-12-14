@@ -27,8 +27,6 @@ export function Stats() {
   }
   return (
     <main lang="ru">
-      <img className="wallpaper" src="/background.png" alt="" />
-      <div className="shade" />
       <section className="report">
         <a href="/">← lovlygod</a>
         <h1>Статистика</h1>

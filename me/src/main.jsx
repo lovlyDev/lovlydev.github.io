@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { SiDiscord, SiGithub, SiRoblox } from 'react-icons/si'
 import { FaTelegramPlane } from 'react-icons/fa'
 import { FaEye, FaCheck, FaArrowUpRightFromSquare, FaRegCopy } from 'react-icons/fa6'
 import { registerVisit, record, ru, useTabTitle, useTilt } from './interaction'
-import { GlassCard } from './liquid-glass/glass-card'
+import { GlassCard as Lens } from './liquid-glass/glass-card'
+import { prepareGlassEngine } from './liquid-glass/engine'
 import { useLiquidPull } from './liquidPull'
 import { GlassHint } from './GlassHint'
 import { Music } from './Music'
@@ -21,6 +22,44 @@ const socials = [
 const optics = {
   tintColor: '#080610', dark: { tintColor: '#080610' },
   borderColor: '#ffffff', borderAlpha: 0.34, saturation: 1, refraction: 0.16,
+}
+
+const GlassReady = createContext(false)
+
+function GlassCard(props) {
+  return <Lens deferGlass={!useContext(GlassReady)} {...props} />
+}
+
+function GlassStage({ children }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    // Let Chrome present the profile before creating a WebGL context and compiling shaders.
+    let active = true
+    let observer, timer
+    async function start() {
+      observer?.disconnect()
+      clearTimeout(timer)
+      await prepareGlassEngine()
+      if (active) setReady(true)
+    }
+    const frame = requestAnimationFrame(() => {
+      // On a cold GPU even two animation frames can precede the first visible paint.
+      if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+        observer = new PerformanceObserver(list => {
+          if (list.getEntriesByName('first-contentful-paint').length) start()
+        })
+        observer.observe({ type: 'paint', buffered: true })
+      }
+      timer = setTimeout(start, observer ? 1200 : 120)
+    })
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      clearTimeout(timer)
+    }
+  }, [])
+  return <GlassReady.Provider value={ready}>{children}</GlassReady.Provider>
 }
 
 function Glass({ className, children }) {
@@ -86,13 +125,11 @@ function Profile() {
   }, [])
   return (
     <main ref={stage}>
-      <img className="wallpaper" src="/background.png" alt="" />
-      <div className="shade" />
       <GlassHint />
       <Music Glass={Glass} />
       <section className="profile" data-glass-skip="">
         <Glass className="portrait-ring">
-          <img className="portrait" src="/avatar.jpg" alt="" />
+          <img className="portrait" src="/avatar.jpg" fetchPriority="high" alt="" />
         </Glass>
         <h1>lovlygod
           <span aria-hidden className="sparks">
@@ -143,7 +180,7 @@ function Profile() {
 
 const root = createRoot(document.getElementById('root'))
 function renderPage() {
-  root.render(location.hash === '#stats' ? <Stats /> : <Profile />)
+  root.render(location.hash === '#stats' ? <Stats /> : <GlassStage><Profile /></GlassStage>)
 }
 window.addEventListener('hashchange', renderPage)
 renderPage()

@@ -42,6 +42,13 @@ function localViews(server) {
 
 export default defineConfig({
   plugins: [
+    {
+      name: 'inline-wallpaper-preview',
+      transformIndexHtml(html) {
+        const preview = readFileSync(new URL('./src/preview.webp', import.meta.url))
+        return html.replace('__PREVIEW__', preview.toString('base64'))
+      },
+    },
     tailwindcss(),
     { name: 'local-views', configureServer: localViews, configurePreviewServer: localViews },
   ],

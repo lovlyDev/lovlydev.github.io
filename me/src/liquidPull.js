@@ -15,7 +15,11 @@ export function useLiquidPull() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const events = new AbortController()
     const options = { signal: events.signal }
-    let surface = elasticGlass(canvas)
+    let surface
+    const warmUp = () => { surface ??= elasticGlass(canvas) }
+    const idle = setTimeout(() => {
+      if (root.querySelector('[data-glass-ready]')) warmUp()
+    }, 600)
     let pointer = null, frame = 0, lastTime = 0
     let startX, startY, limit, rect, contactX, contactY
     let x = 0, y = 0, vx = 0, vy = 0, goalX = 0, goalY = 0
@@ -120,6 +124,7 @@ export function useLiquidPull() {
         card.style.setProperty('--light', 0)
         delete card.dataset.pulling
         card.appendChild(canvas)
+        warmUp()
         warped = surface?.prepare(card, rect, contactX, contactY, limit)
       }
       const resistance = Math.pow(1 + (distance / limit) ** 3, -1/3)
@@ -193,6 +198,7 @@ export function useLiquidPull() {
     }, options)
     canvas.addEventListener('webglcontextrestored', () => { surface = elasticGlass(canvas) }, options)
     return () => {
+      clearTimeout(idle)
       events.abort()
       reset()
       surface?.dispose()

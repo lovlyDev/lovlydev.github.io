@@ -1691,7 +1691,7 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
+function linkGlassProgram() {
   const glCanvas = document.createElement('canvas')
   const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   if (!gl) return null
@@ -1709,6 +1709,12 @@ function createEngine(): GlassEngine | null {
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
   gl.linkProgram(program)
+  return { glCanvas, gl, program, vs, fs, compile }
+}
+
+function createEngine(linked = linkGlassProgram()): GlassEngine | null {
+  if (!linked) return null
+  const { glCanvas, gl, program, vs, fs, compile } = linked
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -3576,10 +3582,29 @@ function createEngine(): GlassEngine | null {
 }
 
 let engine: GlassEngine | null | undefined
+let preparing: Promise<void> | undefined
+
+// LINK_STATUS is synchronous. Poll the non-blocking completion flag first so
+// the browser can paint the profile and process input during shader compilation.
+export function prepareGlassEngine() {
+  return preparing ??= (async () => {
+    if (engine !== undefined) return
+    const linked = linkGlassProgram()
+    if (linked) {
+      const { gl, program } = linked
+      const ext = gl.getExtension('KHR_parallel_shader_compile')
+      while (ext && !gl.isContextLost() && !gl.getProgramParameter(program, ext.COMPLETION_STATUS_KHR)) {
+        await new Promise(requestAnimationFrame)
+      }
+    }
+    engine = createEngine(linked)
+  })()
+}
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
 export function getGlassEngine(): GlassEngine | null {
   if (typeof window === 'undefined') return null
+  if (engine === undefined && preparing) return null
   if (engine === undefined) engine = createEngine()
   return engine
 }

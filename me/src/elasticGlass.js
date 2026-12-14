@@ -153,7 +153,7 @@ export function elasticGlass(canvas) {
   return {
     separate,
     prepare(card, rect, x, y, limit) {
-      const image = card.closest('main').querySelector('.wallpaper')
+      const image = document.getElementById('wallpaper')
       if (!image?.naturalWidth || !card.hasAttribute('data-glass-ready') || gl.isContextLost()) return false
       const avatar = card.querySelector('img')
       if (avatar && !avatar.naturalWidth) return false
