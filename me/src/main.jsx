@@ -199,3 +199,9 @@ if (!import.meta.env.SSR) {
   }
   window.addEventListener('hashchange', () => root.render(page()))
 }
+
+if (location.hostname === 'me.lovlydev.ru' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/profile-sw.js').catch(() => {
+    // The site also works in browsers with persistent storage disabled.
+  })
+}
