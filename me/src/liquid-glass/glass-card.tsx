@@ -108,11 +108,11 @@ export function GlassCard({ children, deferGlass = false, material = 'clear', ti
     [optics, tint],
   )
   return (
-    <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
+    <div data-glass-host="" className={deferGlass ? 'border ' + className : `${corners} ${fallback[material]} ${className}`} style={deferGlass ? style : { ...look, ...style }} {...rest}>
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer disabled={deferGlass} material={material} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
+      {!deferGlass && <GlassLayer material={material} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />}
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />
+      {!deferGlass && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ zIndex: -2, boxShadow: SHADOW }} />}
       {children}
     </div>
   )
